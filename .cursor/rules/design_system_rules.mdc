@@ -1,0 +1,334 @@
+# Pedle Design System Rules
+
+## Overview
+
+This document defines the rules for integrating Figma designs into the Pedle codebase using the Model Context Protocol (MCP). The Pedle Design System is built for accessibility-first applications targeting elderly users.
+
+**Figma Source:** https://www.figma.com/design/4Zj18uPZq0Nr7vZHTbiMIf/Pedle-Design-System
+
+---
+
+## 1. Token Definitions
+
+### Colors
+
+All colors are defined in `/src/components/PedleDesignSystem.tsx` as a JavaScript object:
+
+```typescript
+const colors = {
+  darkBlue: '#0f2a40',      // Primary background, navigation
+  cardBackground: '#203854', // Card/panel backgrounds
+  yellow: '#ffe600',         // Mute action, active states
+  blue: '#38aaff',           // Record action, message icons
+  green: '#14cc00',          // Play action, success/checked states
+  red: '#ff0000',            // Close action, error states
+  white: '#ffffff',          // Text on dark backgrounds
+  black: '#000000',          // Icons, text on light backgrounds
+};
+```
+
+**Rules:**
+- Use semantic color names when referencing colors in Tailwind: `bg-[#0f2a40]`, `text-[#ffe600]`
+- Map Figma color variables to these token values
+- Never use hardcoded colors outside the defined palette
+
+### Typography
+
+**Font Family:** `Lexend` (Google Fonts)
+- Loaded via `<link>` in `index.html`
+- Referenced in CSS as `font-['Lexend',sans-serif]` or `--font-lexend`
+
+**Font Sizes (Tailwind classes):**
+| Usage | Size | Tailwind Class |
+|-------|------|----------------|
+| Card Title | 50px | `text-[50px]` |
+| Card Subtitle | 38px | `text-[38px]` |
+| Agenda Text | 38px | `text-[38px]` |
+| Section Headers | 2xl | `text-2xl` |
+| Body Text | base | `text-base` |
+
+**Font Weights:**
+- `font-semibold` - Titles, emphasis
+- `font-normal` - Body text
+- `font-bold` - Strong emphasis
+
+### Spacing
+
+Spacing uses Tailwind scale and arbitrary values:
+- Standard gaps: `gap-2`, `gap-3`, `gap-4`, `gap-5`, `gap-6`, `gap-10`
+- Custom padding: `px-[30px]`, `py-[14px]`, `p-[30px]`
+- Navigation padding: `px-[70px]`, `py-[10px]`
+
+---
+
+## 2. Component Patterns
+
+### File Location
+All design system components live in: `/src/components/PedleDesignSystem.tsx`
+
+### Component Architecture
+
+Components follow this pattern:
+
+```typescript
+interface ComponentNameProps {
+  // Required props
+  propName: PropType;
+  // Optional props with defaults
+  optionalProp?: OptionalType;
+  // Event handlers
+  onAction?: () => void;
+  // Icon slots
+  icon?: React.ReactNode;
+  // Style overrides
+  className?: string;
+}
+
+export function ComponentName({ prop1, prop2 = defaultValue }: ComponentNameProps) {
+  return (
+    <div className="tailwind-classes">
+      {/* Component content */}
+    </div>
+  );
+}
+```
+
+### Available Components
+
+| Component | Purpose | Key Props |
+|-----------|---------|-----------|
+| `BottomBarButton` | Large circular action buttons | `variant`, `icon`, `pressed`, `onClick` |
+| `NavigationBar` | Full-width control bar | Event handlers for each action |
+| `Card` | Information display card | `title`, `subtitle`, `icon`, `className` |
+| `AgendaRow` | Task list item with checkbox | `time`, `task`, `checked`, `active`, `onToggle` |
+
+### Button Variants
+
+```typescript
+type ButtonVariant = 'default' | 'mute' | 'record' | 'play' | 'close';
+```
+
+| Variant | Background Color | Usage |
+|---------|------------------|-------|
+| `default` | `#203854` (cardBackground) | Settings, navigation |
+| `mute` | `#ffe600` (yellow) | Mute/unmute toggle |
+| `record` | `#38aaff` (blue) | Recording controls |
+| `play` | `#14cc00` (green) | Play/start actions |
+| `close` | `#ff0000` (red) | Close/exit actions |
+
+---
+
+## 3. Icon System
+
+### Implementation
+All icons are inline SVG React components, defined in `/src/components/PedleDesignSystem.tsx`.
+
+### Naming Convention
+- Use `PascalCase` with `Icon` suffix: `MuteIcon`, `PlayIcon`, `SettingsIcon`
+
+### Available Icons
+
+| Icon | Size (px) | Color | Usage |
+|------|-----------|-------|-------|
+| `MuteIcon` | 80×80 | black | Audio mute control |
+| `RecordIcon` | 43×43 | black | Recording indicator |
+| `SettingsIcon` | 54×54 | black | Settings access |
+| `MinusIcon` | 60×12 | black | Decrease/zoom out |
+| `PlusIcon` | 60×60 | black | Increase/zoom in |
+| `LeftIcon` | 40×53 | black | Previous/back |
+| `RightIcon` | 40×53 | black | Next/forward |
+| `PlayIcon` | 50×58 | black | Play action |
+| `CloseIcon` | 48×48 | white | Close/exit |
+| `CheckedIcon` | 80×80 | green | Checked state |
+| `UncheckedIcon` | 80×80 | gray | Unchecked state |
+| `MessageIcon` | 180×180 container | blue bg, white icon | Card decoration |
+
+### Adding New Icons from Figma
+
+When exporting icons from Figma:
+1. Export as SVG
+2. Create a React component following this pattern:
+
+```typescript
+const NewIcon = () => (
+  <svg width="XX" height="XX" viewBox="0 0 XX XX" fill="none">
+    {/* SVG paths from Figma */}
+  </svg>
+);
+```
+
+3. Add to the icon section in `PedleDesignSystem.tsx`
+4. Use `fill="currentColor"` for color inheritance where appropriate
+
+---
+
+## 4. Styling Rules
+
+### CSS Methodology
+- **Primary:** Tailwind CSS v4 (utility-first)
+- **No CSS Modules** - All styling via className
+- **Arbitrary Values:** Use `[]` syntax for custom values: `w-[120px]`, `bg-[#0f2a40]`
+
+### Tailwind Configuration
+Located in `/src/index.css`:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --font-lexend: "Lexend", sans-serif;
+}
+```
+
+### Common Patterns
+
+**Flexbox Layout:**
+```typescript
+className="flex items-center justify-between gap-5"
+```
+
+**Interactive States:**
+```typescript
+className="hover:scale-105 active:scale-95 transition-transform"
+className="hover:opacity-90 transition-colors"
+```
+
+**Fixed Sizing (Accessibility):**
+```typescript
+// Buttons
+className="size-[120px] rounded-full"
+
+// Cards
+className="w-[400px] h-[340px] rounded-[40px]"
+
+// Navigation bar
+className="w-full h-[120px]"
+```
+
+### Responsive Design
+- **Primary approach:** Fixed, large sizes for accessibility
+- **Max widths:** `max-w-[1920px]`, `max-w-[1080px]`
+- **Overflow:** `overflow-x-auto` for horizontal scrolling on smaller screens
+
+---
+
+## 5. Figma to Code Mapping
+
+### From Figma Design Tokens
+
+When Figma provides design tokens, map them as follows:
+
+| Figma Token | Code Implementation |
+|-------------|---------------------|
+| Fill colors | Tailwind `bg-[#hex]` |
+| Text colors | Tailwind `text-[#hex]` |
+| Border radius | Tailwind `rounded-[Xpx]` |
+| Font size | Tailwind `text-[Xpx]` |
+| Spacing/padding | Tailwind `p-[Xpx]`, `m-[Xpx]` |
+| Shadows | Tailwind `shadow-*` or arbitrary |
+| Strokes | Tailwind `border-[Xpx] border-[#hex]` |
+
+### Component Translation
+
+When implementing Figma frames:
+
+1. **Identify the component type** - Match to existing components or create new
+2. **Extract dimensions** - Use exact pixel values with arbitrary Tailwind
+3. **Map colors** - Use the defined color tokens
+4. **Apply typography** - Use Lexend font with matching sizes
+5. **Add interactivity** - Include hover/active states
+
+### Example: Figma Frame to React
+
+```typescript
+// Figma: Card frame 400×340, background #203854, border-radius 40px
+<Card
+  title="New Messages"
+  subtitle="5 unread"
+  icon={<MessageIcon />}
+  className="additional-classes-if-needed"
+/>
+```
+
+---
+
+## 6. Asset Management
+
+### Asset Locations
+- **Static assets:** `/public/`
+- **Component assets:** `/src/assets/`
+- **Icons:** Inline SVG in component files (preferred)
+
+### Downloading Figma Assets
+
+When `get_design_context` returns asset URLs:
+
+1. Download images to `/src/assets/`
+2. Import in component: `import assetName from '../assets/filename.ext'`
+3. Use in JSX: `<img src={assetName} alt="description" />`
+
+### Asset Naming
+- Use `kebab-case` for filenames: `message-icon.svg`, `user-avatar.png`
+- Prefix with category if needed: `icon-settings.svg`, `bg-pattern.png`
+
+---
+
+## 7. Build & Development
+
+### Tech Stack
+| Tool | Version | Purpose |
+|------|---------|---------|
+| React | 19.2.0 | UI Framework |
+| TypeScript | 5.9.3 | Type Safety |
+| Vite | 7.2.4 | Build/Dev Server |
+| Tailwind CSS | 4.1.18 | Styling |
+
+### Commands
+```bash
+npm run dev      # Start dev server with HMR
+npm run build    # TypeScript compile + Vite build
+npm run preview  # Preview production build
+npm run lint     # Run ESLint
+```
+
+### File Structure
+```
+src/
+├── components/
+│   └── PedleDesignSystem.tsx  # All design system exports
+├── assets/                     # Static assets
+├── App.tsx                     # Application root
+├── main.tsx                    # React entry
+└── index.css                   # Global styles + Tailwind
+```
+
+---
+
+## 8. Integration Checklist
+
+When implementing a new Figma design:
+
+- [ ] Extract colors and verify against token palette
+- [ ] Identify typography (font, size, weight)
+- [ ] Measure spacing and dimensions
+- [ ] Determine if existing component can be used/extended
+- [ ] Export any required SVG icons
+- [ ] Create TypeScript interface for props
+- [ ] Implement with Tailwind classes
+- [ ] Add hover/active/focus states
+- [ ] Test accessibility (large touch targets, contrast)
+- [ ] Verify against Figma design at 1:1 scale
+
+---
+
+## 9. Accessibility Considerations
+
+The Pedle design system prioritizes accessibility for elderly users:
+
+- **Large touch targets:** Minimum 120px for primary buttons
+- **High contrast:** Dark backgrounds with white/bright text
+- **Clear typography:** Lexend font, sizes 38px+ for key content
+- **Simple interactions:** Single-tap actions, clear visual feedback
+- **Color coding:** Semantic colors for actions (green=go, red=stop)
+
+When implementing new components, maintain these standards.
